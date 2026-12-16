@@ -7,6 +7,9 @@
 [workspace]
 resolver = "3"
 members = ["protocol", "core", "windows", "linux", "brain/pycompat", "brain/gate", "brain/lines"]
+# The desktop app (Tauri) is its own workspace with its own Cargo.lock, so
+# these crates need no webview libraries: clients/desktop/README.md.
+exclude = ["desktop/src-tauri"]
 
 [workspace.package]
 version = "0.2.0"
