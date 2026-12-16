@@ -1,0 +1,66 @@
+# cargo-deny policy for the desktop app (clients/desktop/src-tauri).
+#
+# A copy of clients/deny.toml with three more licenses allowed, each marked
+# below with the crates that need it. Tauri 2.13 depends on all of them
+# unconditionally (no feature turns them off). Whether upstream accepts them
+# is the maintainer's decision; until then this file is the proposal, and
+# clients/deny.toml stays as it is.
+#
+# Run: cargo deny --manifest-path clients/desktop/src-tauri/Cargo.toml --locked check
+
+# cargo-deny policy for the Rust clients (make ci-deps, CI job "security").
+# Advisories: any RustSec advisory, unmaintained or yanked crate fails.
+# Licenses: permissive only. Sources: crates.io only, no git dependencies.
+
+[graph]
+all-features = false
+
+[advisories]
+version = 2
+yanked = "deny"
+unmaintained = "all"
+# Each ignore names one advisory and why; any other advisory fails the gate.
+ignore = [
+  # The Linux client (AT-SPI and portals over D-Bus) pins zbus =5.13.2, which
+  # still depends on these crates. zbus 6 folds them into zbus itself, so the
+  # notices say "no longer maintained as a standalone crate"; none is a
+  # vulnerability (z-galaxy/zbus issue 2043). Plan: move the Linux client to
+  # zbus 6, then delete these three lines.
+  { id = "RUSTSEC-2026-0370", reason = "zvariant: folded into zbus 6; we pin zbus =5.13.2 until the move" },
+  { id = "RUSTSEC-2026-0371", reason = "zbus_names: folded into zbus 6; we pin zbus =5.13.2 until the move" },
+  { id = "RUSTSEC-2026-0372", reason = "zvariant_derive: folded into zbus 6; we pin zbus =5.13.2 until the move" },
+]
+
+[licenses]
+version = 2
+confidence-threshold = 0.9
+allow = [
+  "MIT",
+  "Apache-2.0",
+  "Unicode-3.0",
+  "Unlicense",
+  # Independent JPEG Group License, permissive (FSF free); jpeg-encoder, Linux client.
+  "IJG",
+  # Desktop app only (Tauri 2.13). Not in clients/deny.toml: maintainer's decision.
+  # MPL-2.0, weak file-level copyleft, used unmodified: selectors, cssparser,
+  # cssparser-macros, dtoa-short (tauri-utils -> dom_query, HTML handling at
+  # build time and in the runtime); option-ext (tauri -> dirs -> dirs-sys).
+  "MPL-2.0",
+  # Zlib, permissive: foldhash (tauri-utils -> dom_query).
+  "Zlib",
+  # Apache-2.0 with the LLVM exception, permissive: target-lexicon
+  # (build scripts only: webkit2gtk and gtk -sys crates -> system-deps -> cfg-expr).
+  "Apache-2.0 WITH LLVM-exception",
+]
+# r-efi is offered as MIT OR Apache-2.0 OR LGPL-2.1-or-later; we take MIT or Apache-2.0.
+
+[bans]
+multiple-versions = "allow"
+wildcards = "deny"
+allow-wildcard-paths = true
+
+[sources]
+unknown-registry = "deny"
+unknown-git = "deny"
+allow-registry = ["https://github.com/rust-lang/crates.io-index"]
+allow-git = []
