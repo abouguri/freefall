@@ -309,3 +309,58 @@ jobs:
           $msi = @(Get-ChildItem clients/windows/packaging/out -Filter "Freefall-*-x64.msi")
           if ($msi.Count -ne 1) { throw "expected one built MSI, found $($msi.Count)" }
           clients/windows/packaging/check-msi.ps1 -Msi $msi[0].FullName
+
+  # The desktop app (clients/desktop, Tauri 2): its own Cargo workspace,
+  # lockfile and cargo-deny policy, so no other job builds it. Builds the
+  # release app without bundling (no installer, nothing uploaded).
+  desktop:
+    name: desktop-${{ matrix.name }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { name: ubuntu, os: ubuntu-latest }
+          - { name: windows, os: windows-latest }
+    defaults:
+      run:
+        shell: bash
+        working-directory: clients/desktop
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce  # v7.2.0
+        with:
+          node-version: "26.15.0"
+          package-manager-cache: false
+      - name: System packages (WebKitGTK 4.1 and GTK 3 headers)
+        if: runner.os == 'Linux'
+        run: |
+          # As in linux-e2e: nothing comes from packages.microsoft.com.
+          { grep -rls 'packages\.microsoft\.com' /etc/apt/sources.list.d || true; } | xargs -r sudo rm -f
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends pkg-config libwebkit2gtk-4.1-dev \
+            libgtk-3-dev libsoup-3.0-dev libjavascriptcoregtk-4.1-dev
+      - name: Rust toolchain (pinned)
+        run: rustup toolchain install "$RUST_TOOLCHAIN" --profile minimal --component clippy,rustfmt --no-self-update
+      - name: Frontend (exact pins from package-lock.json, no install scripts; type check and build)
+        run: |
+          npm ci
+          npm run build
+      - name: cargo fmt, clippy (warnings are errors), tests
+        run: |
+          rustup run "$RUST_TOOLCHAIN" cargo fmt --manifest-path src-tauri/Cargo.toml --check
+          rustup run "$RUST_TOOLCHAIN" cargo clippy --locked --manifest-path src-tauri/Cargo.toml --all-targets -- -D warnings
+          rustup run "$RUST_TOOLCHAIN" cargo test --locked --manifest-path src-tauri/Cargo.toml
+      - name: Release build of the app (no bundle)
+        run: RUSTUP_TOOLCHAIN="$RUST_TOOLCHAIN" npx --no-install tauri build --no-bundle --ci -- --locked
+      - name: npm audit, and cargo-deny with the desktop policy (src-tauri/deny.toml)
+        if: runner.os == 'Linux'
+        working-directory: .
+        run: |
+          npm audit --prefix clients/desktop --audit-level=low
+          scripts/ci/tools.sh cargo-deny
+          PATH="$(dirname "$(rustup which --toolchain "$RUST_TOOLCHAIN" cargo)"):$PATH" \
+            .tools/bin/cargo-deny --manifest-path clients/desktop/src-tauri/Cargo.toml --locked check
