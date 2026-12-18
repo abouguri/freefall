@@ -23,8 +23,8 @@ The brain's Python is bundled in the package.
 Limits:
 - **Wayland:** no global talk shortcut (use the Talk button in the popover); screen capture and Drive go through
   the desktop portals and ask each session; free-positioned overlays are not guaranteed. None of this has been run.
-- **GNOME:** shows no tray icon without the AppIndicator extension. The onboarding permissions page says so; open
-  the app from its launcher entry meanwhile.
+- **GNOME:** shows no tray icon without the AppIndicator extension. The onboarding permissions page says so; Freefall
+  then runs in a normal window, and closing it quits.
 - **Secret Service** (GNOME Keyring or KWallet) is needed to store keys. Without one, the key panel shows the
   error and the brain starts without keys.
 - X11 is the best supported session (capture, Drive by XTest, global shortcut, Esc twice by XInput2).

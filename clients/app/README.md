@@ -219,7 +219,8 @@ Try the overlay by hand: `python clients/app/scripts/scripted_brain.py` (prints 
 - `--fake` ignores the OS credential store, settings file and history file (everything is in memory).
 - GNOME needs the AppIndicator extension for a tray icon; Wayland has no free-positioned popover, so the
   popover opens where the compositor puts it.
-- The popover hides on focus loss and close; only the tray Quit exits.
+- The popover hides on focus loss and close; only the tray Quit exits. Without a tray host it is a normal window
+  instead: open from the start, kept open, and closing it quits.
 - `keyring` uses the pure-Rust Secret Service backend (zbus 4 beside the Linux client's zbus 5); needs a
   running Secret Service (GNOME Keyring or KWallet). Without one the key panel shows the error and the
   brain starts without keys.

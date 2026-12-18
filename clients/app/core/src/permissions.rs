@@ -124,6 +124,19 @@ pub fn check_now() -> Vec<Row> {
     }
 }
 
+/// Can this desktop show a tray icon? Only Linux can lack a tray host (stock
+/// GNOME has none); then the app's window is the only way in.
+pub fn tray_available() -> bool {
+    #[cfg(target_os = "linux")]
+    {
+        linux::RealProbe.tray_host()
+    }
+    #[cfg(not(target_os = "linux"))]
+    {
+        true
+    }
+}
+
 #[cfg(target_os = "linux")]
 mod linux {
     use super::{Probe, Session};

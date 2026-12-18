@@ -217,7 +217,7 @@
   "perm.atspi.unknown": "Kon niet worden gecontroleerd.",
   "perm.tray.title": "Systeemvakhost",
   "perm.tray.ok": "Er draait een systeemvakhost.",
-  "perm.tray.missing": "Geen systeemvakhost. Installeer op GNOME de AppIndicator-extensie of open Freefall via het menu.",
+  "perm.tray.missing": "Geen systeemvakhost, dus Freefall draait in een gewoon venster en sluiten stopt de app. Op GNOME voegt de AppIndicator-extensie het systeemvakpictogram toe.",
   "perm.tray.unknown": "Kon niet worden gecontroleerd.",
   "perm.recorder.title": "Microfoonopname",
   "perm.recorder.ok": "pw-record of arecord gevonden.",

@@ -217,7 +217,7 @@
   "perm.atspi.unknown": "Could not be checked.",
   "perm.tray.title": "Tray host",
   "perm.tray.ok": "A tray host is running.",
-  "perm.tray.missing": "No tray host. On GNOME install the AppIndicator extension, or open Freefall from its menu.",
+  "perm.tray.missing": "No tray host, so Freefall runs in a normal window and closing it quits. On GNOME, the AppIndicator extension adds the tray icon.",
   "perm.tray.unknown": "Could not be checked.",
   "perm.recorder.title": "Microphone recorder",
   "perm.recorder.ok": "pw-record or arecord found.",

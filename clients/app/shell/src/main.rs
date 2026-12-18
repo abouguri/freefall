@@ -26,6 +26,7 @@ use freefall_app_core::onboarding::Flow;
 use freefall_app_core::os::AppEntry;
 use freefall_app_core::os::{BackendFactory, FakeFactory, OsFactory};
 use freefall_app_core::overlay::OverlayModel;
+use freefall_app_core::permissions;
 use freefall_app_core::settings::SettingsStore;
 use freefall_app_core::speech::{self, Voice};
 use freefall_app_core::voice::Ptt;
@@ -479,12 +480,22 @@ fn main() {
             }
             tray.build(&handle)?;
 
+            // Without a tray host (stock GNOME) nothing could open a hidden popover or
+            // quit: it is then a normal window, open from the start, and closing it quits.
+            let has_tray = permissions::tray_available();
+            if !has_tray && let Some(w) = tauri_app.get_webview_window(POPOVER) {
+                w.set_decorations(true)?;
+                w.set_skip_taskbar(false)?;
+                w.set_always_on_top(false)?;
+            }
+
             // The popover hides when it loses focus or is closed; only Quit exits.
             if let Some(w) = tauri_app.get_webview_window(POPOVER) {
                 let hide = w.clone();
                 let blur_handle = handle.clone();
                 w.on_window_event(move |e| match e {
-                    WindowEvent::Focused(false) => {
+                    WindowEvent::CloseRequested { .. } if !has_tray => quit(&blur_handle),
+                    WindowEvent::Focused(false) if has_tray => {
                         // The first-run guide stays open while it is being used.
                         let onboarded = blur_handle
                             .try_state::<Arc<App>>()
@@ -522,7 +533,7 @@ fn main() {
                 let status = ensure_brain(&bg, true);
                 let _ = notify.emit_to(POPOVER, "brain-status", status);
             });
-            if cfg!(debug_assertions) || fake {
+            if cfg!(debug_assertions) || fake || !has_tray {
                 show_popover(&handle);
             }
             Ok(())
