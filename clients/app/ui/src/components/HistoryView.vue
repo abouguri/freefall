@@ -4,6 +4,7 @@ import type { Api } from '../api'
 import { filterEntries, groupEntries } from '../history'
 import { t } from '../i18n'
 import type { HistoryEntry } from '../types'
+import StepList from './StepList.vue'
 
 // Tasks of past runs with what happened. Kept on this computer only.
 const props = defineProps<{ api: Pick<Api, 'historyList' | 'historyClear'> }>()
@@ -49,6 +50,7 @@ onMounted(load)
       </p>
       <p v-if="detail.error" class="error"><small>{{ detail.error }}</small></p>
       <h4>{{ t('history.detail') }}</h4>
+      <StepList :steps="detail.steps ?? []" :mode="detail.mode" :state="detail.state" />
       <pre v-if="detail.lines.length">{{ detail.lines.join('\n') }}</pre>
       <p v-else class="muted">{{ t('history.none_lines') }}</p>
       <button v-if="detail.text" type="button" @click="emit('again', detail)">{{ t('history.again') }}</button>

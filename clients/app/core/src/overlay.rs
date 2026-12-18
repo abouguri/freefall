@@ -109,7 +109,7 @@ impl OverlayModel {
                 self.drawings.clear();
                 self.confirm = None;
             }
-            UiEvent::Label { .. } | UiEvent::Task { .. } => {}
+            UiEvent::Label { .. } | UiEvent::Task { .. } | UiEvent::Command { .. } => {}
         }
         self.state = next;
     }

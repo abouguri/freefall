@@ -28,6 +28,7 @@ pub mod owner;
 pub mod permissions;
 pub mod settings;
 pub mod speech;
+pub mod steps;
 pub mod voice;
 
 pub use freefall_client_core as client_core;

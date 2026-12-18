@@ -726,6 +726,16 @@ impl<T: Transport> Client<T> {
                 self.wake = None;
             }
             let result = self.execute(&c);
+            // Waits, notes and drawings act on nothing; a line that does not parse is a refusal to show.
+            if lines::parse(&c.line).map_or(true, |l| l.posts_input()) {
+                self.notify(UiEvent::Command {
+                    line: c.line.clone(),
+                    ok: result.ok,
+                    dry_run: self.cfg.mode == Mode::DryRun
+                        || result.observed.as_ref().is_some_and(|o| o["via"] == "dry-run"),
+                    error: result.error.clone(),
+                });
+            }
             self.finished.push(result);
             self.queue.pop_front();
         }

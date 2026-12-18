@@ -161,6 +161,11 @@ fn a_dry_run_task_finishes_against_the_real_brain() {
         t.lines
     );
     assert!(t.lines.iter().any(|l| l.contains("ok=true")), "{:?}", t.lines);
+    assert!(
+        !t.steps.is_empty() && t.steps.iter().all(|s| s.dry_run),
+        "{:?}",
+        t.steps
+    );
 }
 
 #[test]

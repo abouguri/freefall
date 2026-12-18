@@ -24,12 +24,14 @@ use serde::Serialize;
 use crate::os::{AppEntry, BackendFactory};
 use crate::overlay::OverlayModel;
 use crate::owner::OwnerToken;
+use crate::steps::Step;
 
 pub const MODES: [Mode; 4] = [Mode::DryRun, Mode::Background, Mode::Guide, Mode::Drive];
 /// The id of the confirm pill's consent question (a confirmation of the brain has its own).
 pub const CONSENT_ID: &str = "consent";
 const CONSENT_WAIT: Duration = Duration::from_secs(120);
 const MAX_LINES: usize = 500;
+const MAX_STEPS: usize = 200;
 const MAX_TASKS: usize = 50;
 const MAX_TEXT: usize = 4000;
 
@@ -70,6 +72,8 @@ pub struct TaskInfo {
     /// The app a Private mode task is bound to (as the user typed or picked it).
     pub app: Option<String>,
     pub state: TaskState,
+    /// What it did or, in a dry run, would do.
+    pub steps: Vec<Step>,
     pub lines: Vec<String>,
     pub error: Option<String>,
 }
@@ -265,6 +269,7 @@ impl Bridge {
                 mode: mode.as_str(),
                 app: private.map(str::to_string),
                 state: TaskState::Running,
+                steps: Vec::new(),
                 lines: Vec::new(),
                 error: None,
             });
@@ -465,6 +470,16 @@ impl Bridge {
                     UiEvent::Stopped => observer.sink.speech_stop(),
                     // A spoken request has no text until the brain has heard it.
                     UiEvent::Task { title, .. } => observer.name_voice_task(id, title),
+                    UiEvent::Command {
+                        line,
+                        ok,
+                        dry_run,
+                        error,
+                    } => observer.update(id, |t| {
+                        if t.steps.len() < MAX_STEPS {
+                            t.steps.push(Step::new(line, *ok, *dry_run, error.clone()));
+                        }
+                    }),
                     _ => {}
                 }
                 observer.shared.lock().unwrap().overlay.apply(&e);

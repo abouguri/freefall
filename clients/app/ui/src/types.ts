@@ -2,12 +2,22 @@ export type Lang = 'en' | 'nl'
 export type ModeName = 'dry-run' | 'background' | 'guide' | 'drive'
 export type TaskState = 'running' | 'done' | 'stopped' | 'failed'
 
+/** One command of a task; `kind` has words in the locales (step.do.*, step.did.*). */
+export interface Step {
+  kind: string
+  detail: string | null
+  ok: boolean
+  dry_run: boolean
+  error: string | null
+}
+
 export interface TaskInfo {
   id: number
   text: string
   mode: ModeName
   app?: string | null
   state: TaskState
+  steps?: Step[]
   lines: string[]
   error: string | null
 }
@@ -133,6 +143,7 @@ export interface HistoryEntry {
   app: string | null
   state: string
   started_ms: number
+  steps?: Step[]
   lines: string[]
   error: string | null
 }

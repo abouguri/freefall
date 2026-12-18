@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { t } from '../i18n'
 import type { TaskInfo } from '../types'
+import StepList from './StepList.vue'
 
 defineProps<{ tasks: TaskInfo[] }>()
 const emit = defineEmits<{ stop: [number] }>()
@@ -18,6 +19,7 @@ const emit = defineEmits<{ stop: [number] }>()
           <button v-if="task.state === 'running'" type="button" @click="emit('stop', task.id)">{{ t('tasks.stop') }}</button>
         </div>
         <p v-if="task.error" class="error"><small>{{ task.error }}</small></p>
+        <StepList :steps="task.steps ?? []" :mode="task.mode" :state="task.state" />
         <pre v-if="task.lines.length">{{ task.lines.join('\n') }}</pre>
       </li>
     </ul>

@@ -79,6 +79,13 @@ pub enum UiEvent {
         state: String,
         title: String,
     },
+    /// A command that acts was carried out, refused, or (`dry_run`) only planned.
+    Command {
+        line: String,
+        ok: bool,
+        dry_run: bool,
+        error: Option<String>,
+    },
     /// Esc twice (or the OS stop): everything ends, drawings go.
     Stopped,
 }

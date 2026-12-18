@@ -8,6 +8,7 @@ use std::sync::{Arc, Mutex};
 use serde::{Deserialize, Serialize};
 
 use crate::bridge::{TaskInfo, TaskState};
+use crate::steps::Step;
 
 const MAX_ENTRIES: usize = 200;
 const MAX_LINES: usize = 200;
@@ -22,6 +23,9 @@ pub struct Entry {
     /// "running", "done", "stopped" or "failed"
     pub state: String,
     pub started_ms: u64,
+    /// Empty for tasks saved before steps were kept.
+    #[serde(default)]
+    pub steps: Vec<Step>,
     pub lines: Vec<String>,
     pub error: Option<String>,
 }
@@ -86,6 +90,7 @@ impl History {
             app: t.app.clone(),
             state: state.into(),
             started_ms: self.run_ms + t.id,
+            steps: t.steps.clone(),
             lines: t.lines.iter().rev().take(MAX_LINES).rev().cloned().collect(),
             error: t.error.clone(),
         };
@@ -139,6 +144,7 @@ mod tests {
             mode: "dry-run",
             app: None,
             state,
+            steps: vec![Step::new("click 1 2", true, true, None)],
             lines: (0..lines).map(|i| format!("line {i}")).collect(),
             error: None,
         }
@@ -154,6 +160,13 @@ mod tests {
         assert_eq!(l.len(), 2);
         assert_eq!((l[0].text.as_str(), l[0].state.as_str()), ("task 2", "failed"));
         assert_eq!((l[1].state.as_str(), l[1].lines.len()), ("done", 3));
+    }
+
+    #[test]
+    fn a_history_from_before_steps_still_opens() {
+        let old = r#"{"uid":"1-1","text":"t","mode":"dry-run","app":null,"state":"done","started_ms":1,"lines":["a"],"error":null}"#;
+        let e: Entry = serde_json::from_str(old).unwrap();
+        assert!(e.steps.is_empty() && e.lines == ["a"]);
     }
 
     #[test]
@@ -178,6 +191,7 @@ mod tests {
         h.record(&task(3, TaskState::Stopped, 0));
         let again = History::open(&d).list();
         assert_eq!(again.len(), 3);
+        assert_eq!(again[0].steps, [Step::new("click 1 2", true, true, None)]);
         h.clear().unwrap();
         assert!(History::open(&d).list().is_empty());
         let _ = std::fs::remove_dir_all(&d);

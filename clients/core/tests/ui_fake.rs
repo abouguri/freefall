@@ -365,3 +365,39 @@ fn an_audio_error_from_the_brain_is_kept_for_the_voice_session() {
     c.pump(T).unwrap();
     assert_eq!(c.audio_error.as_deref(), Some("No audio: hold the talk keys"));
 }
+
+#[test]
+fn the_ui_hears_each_command_that_acts_and_whether_it_was_only_planned() {
+    let (mut c, mut brain, events, _) = session(Mode::DryRun, false);
+    with_frame(&mut c, &mut brain);
+    run(
+        &mut brain,
+        &mut c,
+        json!([
+            {"cmd_id": "1", "line": "click 100 80", "frame_seq": 1},
+            {"cmd_id": "2", "line": "say \"hi\""},
+            {"cmd_id": "3", "line": "no such line"},
+        ]),
+    );
+    let seen: Vec<_> = events
+        .borrow()
+        .iter()
+        .filter_map(|e| match e {
+            UiEvent::Command {
+                line,
+                ok,
+                dry_run,
+                error,
+            } => Some((line.clone(), *ok, *dry_run, error.is_some())),
+            _ => None,
+        })
+        .collect();
+    assert_eq!(
+        seen,
+        [
+            ("click 100 80".to_string(), true, true, false),
+            ("no such line".to_string(), false, true, true),
+        ],
+        "saying something is not a step"
+    );
+}
