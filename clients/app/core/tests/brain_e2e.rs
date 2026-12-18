@@ -89,6 +89,11 @@ fn fake_brain(python: &str) -> Server {
 /// A brain stand-in that answers session.create and then never finishes
 /// anything, so a task stays running until it is stopped.
 fn silent_brain(python: &str) -> Server {
+    stub_brain(python, &[])
+}
+
+/// The same stand-in, which answers a request with `replies` (events: type, data).
+fn stub_brain(python: &str, replies: &[(&str, serde_json::Value)]) -> Server {
     let script = r#"
 import asyncio, json, sys
 from websockets.asyncio.server import serve
@@ -98,6 +103,9 @@ async def h(ws):
             if isinstance(m, str) and '"session.create"' in m:
                 await ws.send(json.dumps({"type": "session.created", "id": "e1", "session": "s1", "ts": 0,
                                           "data": {"session": "s1", "brain": "stub"}}))
+            elif isinstance(m, str) and '"input.text.append"' in m:
+                for kind, data in json.loads(sys.argv[1]):
+                    await ws.send(json.dumps({"type": kind, "id": "e2", "session": "s1", "ts": 0, "data": data}))
     except Exception:
         pass
 async def main():
@@ -107,7 +115,7 @@ async def main():
 asyncio.run(main())
 "#;
     let mut child = Command::new(python)
-        .args(["-I", "-c", script])
+        .args(["-I", "-c", script, &serde_json::to_string(replies).unwrap()])
         .stdin(Stdio::piped())
         .stdout(Stdio::piped())
         .stderr(Stdio::inherit())
@@ -189,6 +197,24 @@ fn stop_ends_a_running_task_as_esc_twice() {
     let t = finished(&b, id);
     assert_eq!(t.state, TaskState::Stopped, "{t:?}");
     assert!(t.lines.iter().any(|l| l.contains("Esc pressed twice")), "{:?}", t.lines);
+}
+
+#[test]
+fn a_task_the_brain_could_not_run_failed_with_its_reason_and_a_stop_is_a_stop() {
+    let Some(py) = python() else { return };
+    let stopped = serde_json::json!({"task_id": "t1", "title": "t", "state": "stopped", "notes": [], "origin": "user"});
+    let why = "Model call failed (gemini:x): API key not valid";
+    for (code, state, error) in [
+        ("error", TaskState::Failed, Some(why)),
+        ("stopped", TaskState::Stopped, None),
+    ] {
+        let said = serde_json::json!({"code": code, "message": why});
+        let brain = stub_brain(&py, &[("error", said), ("task.updated", stopped.clone())]);
+        let b = bridge(&brain.url, 20);
+        let id = b.ask("a task", "dry-run", None).unwrap();
+        let t = finished(&b, id);
+        assert_eq!((t.state, t.error.as_deref()), (state, error), "{code}: {t:?}");
+    }
 }
 
 #[test]

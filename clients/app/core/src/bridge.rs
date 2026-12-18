@@ -457,10 +457,17 @@ impl Bridge {
         let name = self.factory.client_name();
         let this = self.clone();
         let observer = self.clone();
+        // The brain says why a task failed, then reports it as "stopped".
+        let reason = Arc::new(Mutex::new(None));
+        let seen = reason.clone();
         let answers = self.clone();
         let ui = UiHooks {
             observer: Some(Box::new(move |e: UiEvent| {
                 match &e {
+                    // `stopped` is a stop the user asked for, not a failure.
+                    UiEvent::Error { code, message } if code != "stopped" => {
+                        *seen.lock().unwrap() = Some(message.clone());
+                    }
                     UiEvent::Say { text } => observer.sink.said(text),
                     UiEvent::Stopped => observer.sink.speech_stop(),
                     // A spoken request has no text until the brain has heard it.
@@ -479,14 +486,18 @@ impl Bridge {
                 Box::new(move || std::mem::take(&mut audio.shared.lock().unwrap().audio)) as _
             }),
         };
-        runner::run_with_ui(&name, &args, prepared.backends, prepared.hooks, ui, move |line| {
+        let result = runner::run_with_ui(&name, &args, prepared.backends, prepared.hooks, ui, move |line| {
             this.update(id, |t| {
                 t.lines.push(line);
                 if t.lines.len() > MAX_LINES {
                     t.lines.remove(0);
                 }
             })
-        })
+        });
+        match result {
+            Err(e) if e == "task stopped" => Err(reason.lock().unwrap().take().unwrap_or(e)),
+            r => r,
+        }
     }
 }
 
