@@ -261,13 +261,17 @@ fn key_status(app: State<'_, Arc<App>>) -> Result<std::collections::BTreeMap<Str
 }
 
 #[tauri::command]
-fn key_set(app: State<'_, Arc<App>>, name: String, value: String) -> Result<(), String> {
-    app.keys.set(&name, &value)
+fn key_set(handle: AppHandle, app: State<'_, Arc<App>>, name: String, value: String) -> Result<(), String> {
+    app.keys.set(&name, &value)?;
+    extra::restart_brain(&handle, &app);
+    Ok(())
 }
 
 #[tauri::command]
-fn key_remove(app: State<'_, Arc<App>>, name: String) -> Result<(), String> {
-    app.keys.remove(&name)
+fn key_remove(handle: AppHandle, app: State<'_, Arc<App>>, name: String) -> Result<(), String> {
+    app.keys.remove(&name)?;
+    extra::restart_brain(&handle, &app);
+    Ok(())
 }
 
 /// The app's resource folder (where a bundle puts `brain/`), set once at startup.

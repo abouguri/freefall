@@ -98,15 +98,19 @@ fn apply_change(handle: &AppHandle, app: &Arc<App>, before: &Settings, after: &S
         app.bridge.set_drive_consent(after.drive_consent);
     }
     if before.brain_args().ok() != after.brain_args().ok() || before.auto_start_brain != after.auto_start_brain {
-        // The brain this app started restarts with the new model or speech settings.
-        let (handle, app) = (handle.clone(), app.clone());
-        std::thread::spawn(move || {
-            app.brain.lock().unwrap().shutdown();
-            let status = crate::ensure_brain(&app, true);
-            let _ = handle.emit_to(POPOVER, "brain-status", status);
-        });
+        restart_brain(handle, app);
     }
     crate::system::apply(app, before, after);
+}
+
+/// The brain this app started restarts: it reads the model, speech settings and keys only at its start.
+pub(crate) fn restart_brain(handle: &AppHandle, app: &Arc<App>) {
+    let (handle, app) = (handle.clone(), app.clone());
+    std::thread::spawn(move || {
+        app.brain.lock().unwrap().shutdown();
+        let status = crate::ensure_brain(&app, true);
+        let _ = handle.emit_to(POPOVER, "brain-status", status);
+    });
 }
 
 /// The user accepted the disclosure for everyone who would receive data now.
