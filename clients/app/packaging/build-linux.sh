@@ -4,7 +4,8 @@
 #
 #   clients/app/packaging/build-linux.sh [--no-brain] [--bundles deb,rpm,appimage]
 #
-# Needs the Tauri system libraries (clients/app/README.md), Node 22, cargo (pinned
+# Needs the Tauri system libraries and, for Wayland capture, libpipewire-0.3-dev
+# and clang (clients/app/README.md), Node 22, cargo (pinned
 # toolchain), curl, sha256sum, tar. With --no-brain the bundles hold no Python (the
 # app then needs FREEFALL_BRAIN_PYTHON or a brain you start yourself): for a quick
 # check of the packaging only. Output: clients/app/packaging/dist/ with SHA256SUMS.
@@ -48,7 +49,7 @@ echo "3/4 bundles ($BUNDLES)"
 CARGO_HOME_DIR=${CARGO_HOME:-$HOME/.cargo}
 export RUSTFLAGS="--remap-path-prefix=$HOME=/build-home --remap-path-prefix=$CARGO_HOME_DIR=/cargo --remap-path-prefix=$ROOT=/freefall"
 export CARGO_TARGET_DIR="${HERE:?}/out/target"
-(cd "$APP/shell" && "$APP/ui/node_modules/.bin/tauri" build "${CONFIG[@]}" --bundles "$BUNDLES" -- --locked)
+(cd "$APP/shell" && "$APP/ui/node_modules/.bin/tauri" build "${CONFIG[@]}" --features pipewire --bundles "$BUNDLES" -- --locked)
 
 echo "4/4 SHA256SUMS"
 rm -rf "${HERE:?}/dist"

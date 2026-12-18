@@ -22,6 +22,9 @@ path = "src/main.rs"
 [features]
 # Set by `tauri build`: serve the embedded UI (production CSP) instead of devUrl.
 custom-protocol = ["tauri/custom-protocol"]
+# Wayland capture (Linux). Needs libpipewire-0.3 and clang at build time, so it
+# is off for plain builds; packaging/build-linux.sh turns it on.
+pipewire = ["freefall-app-core/pipewire"]
 
 [dependencies]
 freefall-app-core = { path = "../core" }

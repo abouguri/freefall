@@ -7,6 +7,11 @@ rust-version.workspace = true
 license.workspace = true
 publish.workspace = true
 
+[features]
+# Wayland capture, as in the Linux client: off for plain builds (it needs
+# libpipewire-0.3 and clang at build time), on in the Linux bundles.
+pipewire = ["freefall-linux/pipewire"]
+
 [dependencies]
 freefall-client-core.workspace = true
 serde.workspace = true

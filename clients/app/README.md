@@ -56,6 +56,9 @@ Linux system libraries for the shell (Ubuntu 24.04; needs sudo, not run by the b
 sudo apt-get install -y build-essential pkg-config libwebkit2gtk-4.1-dev libgtk-3-dev libxdo-dev libssl-dev libayatana-appindicator3-dev librsvg2-dev patchelf
 ```
 
+Wayland capture also needs `libpipewire-0.3-dev` and `clang`, and `--features pipewire` on the shell build (without it
+a task on Wayland fails with "this build has no PipeWire support"). `packaging/build-linux.sh` turns it on.
+
 Windows needs the WebView2 runtime (present on Windows 11). The shell is its own Cargo workspace (`clients/app/shell`, with its own `Cargo.lock`), outside `clients/Cargo.toml`, so
 `make ci-rust` and `cargo test` in `clients/` do not need these libraries or a Windows resource compiler.
 
