@@ -31,6 +31,6 @@ async function accept() {
     <p v-if="view.consent_covered && view.recipients.length" class="muted" data-testid="accepted">
       {{ format('share.accepted', { who }) }}
     </p>
-    <button v-else-if="!view.consent_covered" type="button" data-testid="accept" @click="accept">{{ t('share.accept') }}</button>
+    <button v-else-if="!view.consent_covered" type="button" class="primary" data-testid="accept" @click="accept">{{ t('share.accept') }}</button>
   </section>
 </template>

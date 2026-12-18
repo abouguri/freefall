@@ -145,7 +145,7 @@ onBeforeUnmount(() => stopTasks?.())
     <div class="nav">
       <button v-if="flow.can_back" type="button" data-action="back" @click="act('back')">{{ t('onb.back') }}</button>
       <button v-if="flow.can_skip" type="button" data-action="skip" @click="act('skip')">{{ t('onb.skip') }}</button>
-      <button type="button" data-action="next" :disabled="!flow.can_continue" @click="act('next')">
+      <button type="button" class="primary" data-action="next" :disabled="!flow.can_continue" @click="act('next')">
         {{ step === 'done' ? t('onb.finish') : t('onb.next') }}
       </button>
     </div>

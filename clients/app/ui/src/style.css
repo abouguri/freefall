@@ -1,92 +1,184 @@
-:root { color-scheme: light dark; font: 14px/1.4 system-ui, sans-serif; }
-body { margin: 0; background: Canvas; color: CanvasText; }
-.app { display: flex; flex-direction: column; gap: 12px; padding: 12px; height: 100vh; box-sizing: border-box; }
+/* The Mac app's look. Colours, sizes and radii come from Theme.swift
+   (app/Sources/FreefallClient/UI); text colours from OnboardingStyle.swift where
+   Theme's are too light to read. tests/style.spec.ts checks the contrast. */
+:root {
+  color-scheme: light dark;
+  --canopy: #ff6233;
+  --canopy-soft: #fff3ee;
+  --action: #c93c12; /* filled buttons: white text passes AA */
+  --on-action: #ffffff;
+  --accent-text: #b33a10;
+  --hold: #f2a600;
+  --cutaway: #e3365a;
+  --danger-text: #b3213f;
+  --landed: #1fa971;
+  --ok-text: #137a50;
+  --ink: #15171c;
+  --ink2: #50555f;
+  --hairline: rgb(21 23 28 / 0.1);
+  --hairline-strong: rgb(21 23 28 / 0.16);
+  --field-line: #868b95; /* 3:1 against the surfaces: it marks where to type */
+  --surface: #ffffff;
+  --sunken: #f2f3f5;
+  --r-card: 10px;
+  --r-field: 8px;
+  --r-button: 7px;
+  --mono: ui-monospace, 'Cascadia Mono', 'DejaVu Sans Mono', monospace;
+  font: 13px/1.4 system-ui, sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --canopy: #ff7246;
+    --canopy-soft: #3a2620;
+    --accent-text: #ff9a78;
+    --hold: #ffbb2e;
+    --cutaway: #ff5577;
+    --danger-text: #ff8099;
+    --landed: #38c98b;
+    --ok-text: #4fd39a;
+    --ink: #f3f4f7;
+    --ink2: #b4b9c4;
+    --hairline: rgb(255 255 255 / 0.09);
+    --hairline-strong: rgb(255 255 255 / 0.16);
+    --field-line: #747a87;
+    --surface: #1d1f26;
+    --sunken: #15171c;
+  }
+}
+@media (prefers-contrast: more) {
+  :root { --hairline: var(--ink2); --hairline-strong: var(--ink2); --field-line: var(--ink); }
+}
+
+body { margin: 0; background: var(--surface); color: var(--ink); accent-color: var(--action); }
+.app { display: flex; flex-direction: column; gap: 12px; padding: 14px; height: 100vh; box-sizing: border-box; overflow-y: auto; }
 header { display: flex; justify-content: space-between; align-items: center; }
-h1 { font-size: 16px; margin: 0; }
-h2 { font-size: 13px; margin: 0 0 6px; }
+h1 { font-size: 15px; font-weight: 600; margin: 0; }
+h2 { font-size: 13px; font-weight: 600; margin: 0 0 6px; }
+p { margin: 0; }
+small { font-size: 11px; }
+.muted { color: var(--ink2); font-size: 12px; }
+.error, .danger, .state-failed, .perm-missing strong { color: var(--danger-text); }
+.error small { color: inherit; }
+.state-running { color: var(--accent-text); }
+.state-done, .perm-ok strong { color: var(--ok-text); }
+.state-stopped { color: var(--ink2); }
+code { font: 11px var(--mono); padding: 3px 6px; border: 1px solid var(--hairline-strong); border-radius: 5px; background: var(--surface); color: var(--ink2); }
+pre { font: 11px/1.45 var(--mono); color: var(--ink2); white-space: pre-wrap; overflow: auto; overflow-wrap: anywhere; }
+
+/* Controls */
+button { min-height: 28px; padding: 4px 12px; font: inherit; font-size: 12.5px; font-weight: 500; color: var(--ink); cursor: pointer;
+  background: var(--surface); border: 1px solid var(--hairline-strong); border-radius: var(--r-button); }
+button:hover:not(:disabled) { background: var(--sunken); }
+button:disabled { cursor: not-allowed; opacity: 0.45; }
+button.danger { color: var(--danger-text); }
+button.primary { color: var(--on-action); background: var(--action); border-color: transparent; font-weight: 600; }
+button.primary:hover:not(:disabled) { background: var(--action); filter: brightness(1.08); }
+input:not([type='radio'], [type='checkbox'], [type='range']), select { min-height: 30px; box-sizing: border-box; padding: 4px 10px; font: inherit;
+  color: var(--ink); background: var(--surface); border: 1px solid var(--field-line); border-radius: var(--r-field); }
+::placeholder { color: var(--ink2); opacity: 1; }
+:focus-visible { outline: 2px solid var(--canopy); outline-offset: 1px; }
+
+nav { display: flex; gap: 2px; padding: 2px; background: var(--sunken); border-radius: 9px; }
+nav button { min-height: 24px; border-color: transparent; background: transparent; }
+nav button.on { background: var(--surface); font-weight: 600; box-shadow: 0 1px 1.5px rgb(0 0 0 / 0.12); }
+
+/* Home */
 .ask { display: flex; gap: 8px; }
-.ask input { flex: 1; padding: 8px; }
-button { padding: 6px 10px; cursor: pointer; }
-button:disabled { cursor: not-allowed; opacity: 0.6; }
-.modes { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
-.mode { text-align: left; border: 1px solid GrayText; border-radius: 6px; background: transparent; color: inherit; }
-.mode[aria-checked='true'] { border-color: Highlight; outline: 2px solid Highlight; }
-.mode small { display: block; color: GrayText; }
-.tasks { flex: 1; overflow: auto; }
-.tasks ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
-.task { border: 1px solid GrayText; border-radius: 6px; padding: 6px 8px; }
-.task .row { display: flex; justify-content: space-between; gap: 8px; align-items: center; }
-.task pre { margin: 6px 0 0; max-height: 80px; overflow: auto; font-size: 11px; white-space: pre-wrap; }
-.state-running { color: Highlight; }
-.state-failed { color: #b00020; }
-.error { color: #b00020; margin: 0; }
-.error small, .muted { color: GrayText; }
-.status { display: flex; justify-content: space-between; align-items: center; font-size: 12px; }
-.dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 6px; background: GrayText; }
-.dot.ok { background: #1a7f37; }
-.dot.bad { background: #b00020; }
-.keys { display: flex; flex-direction: column; gap: 4px; font-size: 12px; }
+.ask input { flex: 1; min-width: 0; min-height: 36px; background: var(--sunken); }
+.ask button { min-height: 36px; padding: 4px 16px; }
+.talk { display: flex; flex-direction: column; gap: 6px; }
+.talkbtn { min-height: 38px; font-size: 13px; font-weight: 600; touch-action: none; user-select: none; }
+.talkbtn.held { border-color: var(--canopy); box-shadow: 0 0 0 3px var(--canopy); }
+.modes, .providers { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.mode { padding: 8px 10px; text-align: left; font-size: 13px; font-weight: 600; background: var(--sunken); border: 1px solid var(--hairline); border-radius: var(--r-card); }
+.mode small { display: block; margin-top: 1px; font-weight: 400; color: var(--ink2); }
+/* Selected: a thick border as well as the tint, not colour alone. */
+.mode[aria-checked='true'], .mode[aria-checked='true']:hover:not(:disabled) { background: var(--canopy-soft); border-color: var(--canopy); box-shadow: inset 0 0 0 1px var(--canopy); }
+/* A locked mode still says why: fade the box, not the words. */
+.mode:disabled { opacity: 1; background: transparent; color: var(--ink2); border-style: dashed; border-color: var(--hairline-strong); }
+.scope { display: flex; gap: 14px; }
+.picker { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+.picker select { flex: 1; min-width: 0; }
+.picker p { flex-basis: 100%; }
+.tasks { flex: 1; min-height: 90px; overflow: auto; }
+.tasks ul, .history ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.task { padding: 10px 12px; background: var(--sunken); border-radius: var(--r-card); }
+.task .row { display: flex; gap: 8px; align-items: center; }
+.task .row > :first-child { flex: 1; min-width: 0; font-weight: 600; overflow-wrap: anywhere; }
+.task .row > :nth-child(2) { font-size: 12px; font-weight: 500; }
+.task pre { margin: 6px 0 0; max-height: 80px; }
+.status { display: flex; justify-content: space-between; align-items: center; font-size: 12px; color: var(--ink2); }
+.dot { display: inline-block; width: 7px; height: 7px; border-radius: 50%; margin-right: 6px; background: var(--hold); }
+.dot.ok { background: var(--landed); }
+.dot.bad { background: var(--cutaway); }
+.privacy { font-size: 11px; color: var(--ink2); }
+
+/* Settings, history, what is sent, first run */
+.settings, .history, .share, .onboarding { display: flex; flex-direction: column; gap: 8px; }
+.settings > h2 { margin: 12px 0 0; padding-top: 14px; border-top: 1px solid var(--hairline); }
+.settings > h2:first-of-type { margin-top: 0; padding-top: 0; border-top: 0; }
+.settings h3, .settings h4, .history h3 { margin: 6px 0 0; font-size: 12px; font-weight: 600; }
+.history h4 { margin: 8px 0 2px; font-size: 12px; font-weight: 600; }
+.settings > button, .history > button, .share > button { align-self: flex-start; }
+.settings label.check { display: flex; gap: 6px; align-items: center; }
+.drive { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; padding: 10px 12px; background: var(--sunken); border-radius: var(--r-card); }
+.row2 { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+.row2 input[type='text'] { flex: 1; min-width: 80px; }
+.radios { display: flex; flex-direction: column; gap: 4px; }
+.models, .notes, .perms { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+.models li, .notes li, .perms li { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; padding: 8px 10px; font-size: 12px; background: var(--sunken); border-radius: var(--r-field); }
+.models li > :first-child { flex: 1; }
+.keys { display: flex; flex-direction: column; gap: 6px; font-size: 12px; }
 .keys .key { display: flex; gap: 6px; align-items: center; }
 .keys input { flex: 1; min-width: 0; }
-.privacy { font-size: 11px; color: GrayText; margin: 0; }
+.history .row { width: 100%; min-height: 34px; display: flex; justify-content: space-between; align-items: center; gap: 8px; text-align: left; background: var(--sunken); border-color: transparent; }
+.history .row.on { border-color: var(--canopy); box-shadow: inset 0 0 0 1px var(--canopy); }
+.history .group { display: flex; flex-direction: column; gap: 6px; }
+.history pre { max-height: 160px; }
+.share ul { margin: 0; padding-left: 18px; }
+.onboarding > div { display: flex; flex-direction: column; gap: 8px; }
+.onboarding > div > button { align-self: flex-start; }
+.onboarding h2 { margin: 8px 0 0; font-size: 20px; line-height: 1.2; }
+.onboarding > .nav { flex-direction: row; justify-content: flex-end; margin-top: 10px; }
+.pills { display: flex; gap: 4px; flex-wrap: wrap; list-style: none; padding: 0; margin: 0; font-size: 11px; }
+.pills li { padding: 2px 8px; border: 1px solid var(--hairline-strong); border-radius: 999px; color: var(--ink2); }
+.pills li.on { color: var(--accent-text); background: var(--canopy-soft); border-color: var(--canopy); font-weight: 600; }
 
 /* Overlay window: transparent, never takes input. */
 .overlay { position: fixed; inset: 0; pointer-events: none; background: transparent; }
 body:has(.overlay) { background: transparent; }
 .draw { position: absolute; inset: 0; }
-.ink { fill: none; stroke: #ff3b6b; stroke-width: 4; stroke-linecap: round; stroke-linejoin: round; }
-.ink.hl { fill: rgba(255, 59, 107, 0.15); }
-.ink.dot { fill: #ff3b6b; stroke: none; }
+.ink { fill: none; stroke: var(--canopy); stroke-width: 4; stroke-linecap: round; stroke-linejoin: round; }
+.ink.hl { fill: rgb(255 98 51 / 0.15); }
+.ink.dot { fill: var(--canopy); stroke: none; }
 .ink-label { fill: #fff; stroke: #000; stroke-width: 3; paint-order: stroke; font: 600 16px system-ui, sans-serif; }
-.companion { position: absolute; right: 24px; bottom: 24px; display: flex; align-items: center; gap: 10px; max-width: 420px;
-  padding: 10px 14px; border-radius: 999px; background: rgba(20, 20, 24, 0.88); color: #fff; font-size: 14px; }
-.orb { width: 14px; height: 14px; border-radius: 50%; background: #8a8f98; flex: none; }
-.st-listening .orb { background: #3b82f6; }
-.st-thinking .orb { background: #a855f7; animation: pulse 1.2s ease-in-out infinite; }
-.st-working .orb { background: #f59e0b; animation: pulse 0.7s ease-in-out infinite; }
-.st-paused .orb { background: #9ca3af; }
-.st-error .orb { background: #ef4444; }
-.st-done .orb { background: #22c55e; }
-.say { opacity: 0.85; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.say.err { color: #fca5a5; }
+.companion { position: absolute; right: 24px; bottom: 24px; display: flex; align-items: center; gap: 8px; max-width: 420px;
+  padding: 8px 14px; border-radius: 999px; border: 1px solid var(--hairline-strong); background: var(--surface); color: var(--ink);
+  box-shadow: 0 6px 9px rgb(0 0 0 / 0.16), 0 1px 1px rgb(0 0 0 / 0.1); }
+.companion .state { font-weight: 600; }
+.orb { width: 9px; height: 9px; border-radius: 50%; background: var(--canopy); flex: none; }
+.st-thinking .orb { animation: pulse 1.2s ease-in-out infinite; }
+.st-working .orb { animation: pulse 0.7s ease-in-out infinite; }
+.st-paused .orb { background: var(--hold); }
+.st-error .orb { background: var(--cutaway); }
+.st-done .orb { background: var(--landed); }
+.say { color: var(--ink2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.say.err { color: var(--danger-text); }
 @keyframes pulse { 50% { transform: scale(1.5); opacity: 0.6; } }
 @media (prefers-reduced-motion: reduce) { .orb { animation: none !important; } }
 
-/* Confirm pill window. */
-.pill { margin: 8px; padding: 12px 14px; border-radius: 14px; border: 1px solid GrayText; background: Canvas; }
-.pill h2 { font-size: 13px; margin: 0 0 4px; }
-.pill .summary { margin: 0 0 4px; font-weight: 600; }
-.pill .buttons { display: flex; gap: 8px; justify-content: flex-end; margin-top: 8px; }
-.scope { display: flex; gap: 12px; font-size: 13px; }
-.picker { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
-.picker select { flex: 1; min-width: 0; padding: 4px; }
-.picker p { flex-basis: 100%; margin: 0; font-size: 11px; }
+/* Confirm pill window: amber while it waits for you. Neither answer is the loud one. */
+.pill { margin: 8px; padding: 12px 14px; border-radius: 14px; border: 1px solid var(--hairline-strong); border-left: 4px solid var(--hold); background: var(--surface); }
+.pill h2 { margin: 0 0 4px; font-size: 12px; color: var(--ink2); }
+.pill .summary { margin: 0 0 4px; font-size: 13.5px; font-weight: 600; }
+.pill .buttons { display: flex; gap: 8px; justify-content: flex-end; margin-top: 10px; }
+.pill [data-action='cancel'] { background: var(--sunken); }
+.pill [data-action='now'] { color: var(--accent-text); }
 
-/* Phases 3 and 4 */
-.app { overflow-y: auto; }
-nav { display: flex; gap: 4px; }
-nav button.on { outline: 2px solid Highlight; }
-.talk { display: flex; flex-direction: column; gap: 4px; }
-.talkbtn { padding: 10px; font-weight: 600; touch-action: none; user-select: none; }
-.talkbtn.held { outline: 3px solid #ef4444; }
-.settings, .history, .share, .onboarding { display: flex; flex-direction: column; gap: 6px; }
-.settings h2, .share h2, .history h2, .onboarding h2 { margin-top: 10px; }
-.settings h3, .settings h4, .history h3 { margin: 8px 0 2px; font-size: 13px; }
-.settings label.check { display: flex; gap: 6px; align-items: center; }
-.row2 { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
-.row2 input[type='text'] { flex: 1; min-width: 80px; }
-.radios { display: flex; flex-direction: column; gap: 2px; }
-.models, .notes, .perms { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 4px; }
-.models li, .notes li, .perms li { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; font-size: 12px; }
-.perm-missing strong { color: #b00020; }
-.perm-ok strong { color: #1a7f37; }
-.pills { display: flex; gap: 4px; flex-wrap: wrap; list-style: none; padding: 0; margin: 0; font-size: 11px; }
-.pills li { padding: 2px 8px; border: 1px solid GrayText; border-radius: 999px; color: GrayText; }
-.pills li.on { color: CanvasText; border-color: Highlight; }
-.providers { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
-.nav { display: flex; gap: 8px; justify-content: flex-end; margin-top: 10px; }
-.history .row { width: 100%; display: flex; justify-content: space-between; text-align: left; gap: 8px; }
-.history .row.on { outline: 2px solid Highlight; }
-.history ul { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 4px; }
-.history pre { max-height: 160px; overflow: auto; font-size: 11px; white-space: pre-wrap; }
-.danger { color: #b00020; }
+/* Windows high contrast replaces our colours and drops shadows: keep what is
+   selected, and the status dots, visible. */
+@media (forced-colors: active) {
+  .mode[aria-checked='true'], nav button.on, .history .row.on, .pills li.on { outline: 2px solid Highlight; outline-offset: -2px; }
+  .talkbtn.held { outline: 3px solid Highlight; }
+  .dot, .orb { forced-color-adjust: none; }
+}

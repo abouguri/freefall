@@ -12,5 +12,6 @@ export default defineConfig({
     // Three windows: the popover, the click-through overlay and the confirm pill.
     rollupOptions: { input: { main: 'index.html', overlay: 'overlay.html', pill: 'pill.html' } },
   },
-  test: { environment: 'jsdom', include: ['tests/**/*.spec.ts'] },
+  // css: the contrast test reads the real stylesheet (Vitest empties CSS otherwise).
+  test: { environment: 'jsdom', css: true, include: ['tests/**/*.spec.ts'] },
 })

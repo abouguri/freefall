@@ -17,6 +17,6 @@ function send() {
 <template>
   <form class="ask" @submit.prevent="send">
     <input v-model="text" type="text" maxlength="4000" :placeholder="t('ask.placeholder')" :aria-label="t('ask.placeholder')" />
-    <button type="submit" :disabled="disabled || !text.trim()">{{ t('ask.send') }}</button>
+    <button type="submit" class="primary" :disabled="disabled || !text.trim()">{{ t('ask.send') }}</button>
   </form>
 </template>
